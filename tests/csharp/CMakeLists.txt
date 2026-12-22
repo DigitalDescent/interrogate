@@ -150,6 +150,8 @@ endfunction()
 
 csharp_test(advanced_features)
 csharp_test(basic_class)
+target_include_directories(test_basic_class PRIVATE "${PROJECT_SOURCE_DIR}/src/dtoolutil")
+target_link_libraries(test_basic_class PRIVATE dtoolutil)
 csharp_test(collections)
 csharp_test(handles)
 csharp_test(keepalive)

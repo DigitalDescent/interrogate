@@ -1,5 +1,9 @@
-//FLAGS: -promiscuous -string -refcount
+//FLAGS: -promiscuous -string -refcount -DCPPPARSER
 #include <string>
+#include <string_view>
+#ifndef CPPPARSER
+#include "textEncoder.h"
+#endif
 
 // Basic class hierarchy: constructors, virtual methods, inheritance,
 // string round-trips, enums.
@@ -11,6 +15,10 @@ public:
 
   std::string get_name() const;
   void set_name(const std::string &name);
+  std::string_view get_name_view() const;
+  void set_name_view(std::string_view name);
+  std::wstring_view get_wide_name_view() const;
+  void set_wide_name_view(std::wstring_view name);
   int get_age() const;
   void set_age(int age);
   std::string speak() const;
@@ -19,6 +27,7 @@ public:
 
 private:
   std::string _name;
+  std::wstring _wide_name;
   int _age;
 };
 

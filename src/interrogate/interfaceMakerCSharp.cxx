@@ -103,7 +103,8 @@ std::map<std::string, int> csharp_collection_canonical_class;
 // platforms, we just use UTF-8 stored in char.
 class ParameterRemapWStringCSharp : public ParameterRemap {
 public:
-  explicit ParameterRemapWStringCSharp(CPPType *orig_type) : ParameterRemap(orig_type) {
+  explicit ParameterRemapWStringCSharp(CPPType *orig_type, bool is_view = false) :
+    ParameterRemap(orig_type), _is_view(is_view) {
     static CPPType *const_char_star = nullptr;
     if (const_char_star == nullptr) {
       const_char_star = parser.parse_type("const char *");
@@ -123,8 +124,13 @@ public:
     InterfaceMaker::indent(out, indent_level)
       << "thread_local std::string string_holder;\n";
     InterfaceMaker::indent(out, indent_level)
-      << "string_holder = TextEncoder::encode_wtext("
-      << expression << ", TextEncoder::E_utf8);\n";
+      << "string_holder = TextEncoder::encode_wtext(";
+    if (_is_view) {
+      out << "std::wstring(" << expression << ")";
+    } else {
+      out << expression;
+    }
+    out << ", TextEncoder::E_utf8);\n";
     return "string_holder";
   }
 
@@ -133,11 +139,18 @@ public:
   }
 
   AtomicToken get_new_atomic_token() override { return AT_string; }
+
+private:
+  bool _is_view;
 };
 
 // Factory called from interfaceMaker.cxx when build_csharp is set.
 ParameterRemap *make_wstring_csharp_remap(CPPType *type) {
   return new ParameterRemapWStringCSharp(type);
+}
+
+ParameterRemap *make_wstring_view_csharp_remap(CPPType *type) {
+  return new ParameterRemapWStringCSharp(type, true);
 }
 
 // Remap for std::istream / std::ostream / std::iostream parameters in C# mode.

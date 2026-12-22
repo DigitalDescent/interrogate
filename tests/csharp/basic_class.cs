@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Basic.Class;
 
 internal static class Driver {
@@ -11,6 +12,7 @@ internal static class Driver {
 
     public static int Main() {
         TestStringRoundTrip();
+        TestStringViewRoundTrip();
         TestGettersSetters();
         TestSubclass();
         TestCppOperators();
@@ -47,6 +49,32 @@ internal static class Driver {
         Check(animal.get_age() == 0, $"default age is 0 (got: {animal.get_age()})");
         animal.set_age(7);
         Check(animal.get_age() == 7, $"age after set (got: {animal.get_age()})");
+    }
+
+    private static void TestStringViewRoundTrip() {
+        using var animal = new Animal("unused");
+        animal.set_name_view("first!");
+        Check(animal.get_name_view() == "fir", "string_view return respects its length");
+        animal.set_name_view("second!!");
+        Check(animal.get_name_view() == "seco", "string_view return updates on subsequent calls");
+        animal.set_name_view("");
+        Check(animal.get_name_view() == "", "empty string_view return");
+        animal.set_wide_name_view("caf\u00e9caf\u00e9");
+        Check(animal.get_wide_name_view() == "caf\u00e9", "wide string_view UTF-8 round-trip");
+        animal.set_wide_name_view("second!!");
+        Check(animal.get_wide_name_view() == "seco", "wide string_view return updates");
+
+        bool[] passed = new bool[8];
+        Parallel.For(0, passed.Length, i => {
+            using var item = new Animal("unused");
+            string value = $"worker{i}!";
+            item.set_name_view(value);
+            for (int j = 0; j < 1000; ++j) {
+                if (item.get_name_view() != value.Substring(0, value.Length / 2)) return;
+            }
+            passed[i] = true;
+        });
+        Check(Array.TrueForAll(passed, result => result), "concurrent string_view returns");
     }
 
     // Dog inherits from Animal; Dog.speak overrides.  Verify both the

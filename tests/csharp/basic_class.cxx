@@ -5,6 +5,14 @@ Animal::~Animal() {}
 
 std::string Animal::get_name() const { return _name; }
 void Animal::set_name(const std::string &name) { _name = name; }
+std::string_view Animal::get_name_view() const {
+  return std::string_view(_name).substr(0, _name.size() / 2);
+}
+void Animal::set_name_view(std::string_view name) { _name = name; }
+std::wstring_view Animal::get_wide_name_view() const {
+  return std::wstring_view(_wide_name).substr(0, _wide_name.size() / 2);
+}
+void Animal::set_wide_name_view(std::wstring_view name) { _wide_name = name; }
 int Animal::get_age() const { return _age; }
 void Animal::set_age(int age) { _age = age; }
 std::string Animal::speak() const { return _name + " makes a sound"; }

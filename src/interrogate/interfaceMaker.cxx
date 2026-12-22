@@ -21,6 +21,7 @@
 // Defined in interfaceMakerCSharp.cxx; returns a remap that uses char const *
 // (UTF-8) for wstring parameters/returns instead of wchar_t const *.
 extern ParameterRemap *make_wstring_csharp_remap(CPPType *type);
+extern ParameterRemap *make_wstring_view_csharp_remap(CPPType *type);
 // Defined in interfaceMakerCSharp.cxx; returns a remap that tunnels
 // std::istream/ostream/iostream parameters as void* across the C boundary for
 // bridging with System.IO.Stream.  Returns nullptr if the type is not a
@@ -39,6 +40,7 @@ extern ParameterRemap *make_stream_csharp_remap(CPPType *type);
 #include "parameterRemapBasicStringToString.h"
 #include "parameterRemapBasicStringRefToString.h"
 #include "parameterRemapBasicStringPtrToString.h"
+#include "parameterRemapBasicStringViewToStringView.h"
 #include "parameterRemapPTToPointer.h"
 
 #include "interrogateDatabase.h"
@@ -515,12 +517,16 @@ remap_parameter(CPPType *struct_type, CPPType *param_type, bool is_return) {
         if (build_csharp) return make_wstring_csharp_remap(param_type);
         return new ParameterRemapBasicWStringRefToWString(param_type);
 
-      } else if (TypeManager::is_const_ptr_to_basic_string_char(param_type)) {
-        return new ParameterRemapBasicStringPtrToString(param_type);
-
       } else if (TypeManager::is_const_ptr_to_basic_string_wchar(param_type)) {
         if (build_csharp) return make_wstring_csharp_remap(param_type);
         return new ParameterRemapBasicWStringPtrToWString(param_type);
+
+      } else if (TypeManager::is_basic_string_view_char(param_type)) {
+        return new ParameterRemapBasicStringViewToStringView(param_type);
+
+      } else if (TypeManager::is_basic_string_view_wchar(param_type)) {
+        if (build_csharp) return make_wstring_view_csharp_remap(param_type);
+        return new ParameterRemapBasicWStringViewToWStringView(param_type);
 
       } else if (TypeManager::is_reference(param_type) ||
                  TypeManager::is_pointer(param_type)) {
